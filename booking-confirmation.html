@@ -417,6 +417,12 @@
             display: block;
         }
 
+        .confirmation-message.error {
+            background: linear-gradient(180deg, rgba(255, 241, 240, 0.98) 0%, rgba(255, 232, 229, 0.98) 100%);
+            border-color: rgba(189, 65, 51, 0.25);
+            color: #8f2d22;
+        }
+
         .page-footer {
             padding-top: 26px;
         }
@@ -994,10 +1000,15 @@
                         body: JSON.stringify(bookingPayload)
                     });
 
-                    const result = await response.json();
+                    const contentType = response.headers.get("content-type") || "";
+                    const result = contentType.includes("application/json")
+                        ? await response.json()
+                        : {};
 
                     if (!response.ok) {
-                        throw new Error(result.message || "Failed to submit booking");
+                        throw new Error(
+                            result.message || `The booking service returned an error (${response.status}).`
+                        );
                     }
 
                     document.getElementById("confirmation-message").innerHTML = `
@@ -1005,6 +1016,7 @@
                         Booking Reference: <strong>${result.bookingRef}</strong><br>
                         Please save this code for future communication.
                     `;
+                    document.getElementById("confirmation-message").classList.remove("error");
                     document.getElementById("confirmation-message").classList.add("show");
 
                     sessionStorage.removeItem(STORAGE_KEY_SERVICES);
@@ -1016,7 +1028,17 @@
                     setMinimumArrivalDate();
                 } catch (error) {
                     console.error(error);
-                    alert("Failed to submit booking. Please try again.");
+                    const isNetworkError = error instanceof TypeError;
+                    const message = isNetworkError
+                        ? "We couldn't reach the booking service. Please check your connection and try again shortly."
+                        : error instanceof Error && error.message
+                            ? error.message
+                            : "Failed to submit booking. Please try again.";
+                    const confirmationMessage = document.getElementById("confirmation-message");
+
+                    confirmationMessage.textContent = message;
+                    confirmationMessage.classList.add("show", "error");
+                    alert(message);
                 }
             });
 
