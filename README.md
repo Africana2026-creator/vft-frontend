@@ -12,22 +12,22 @@ A professional and creatively unique website for Victoria Falls Transporters, a 
 
 ## Structure
 
-- `index.html` - Main HTML file
-- `css/style.css` - Stylesheet with transitions and responsive design
-- `js/script.js` - JavaScript for interactivity and animations
-- `images/` - Folder for image placeholders (currently text files with image titles)
+-  index.html  - Main HTML file
+-  css/style.css  - Stylesheet with transitions and responsive design
+-  js/script.js  - JavaScript for interactivity and animations
+-  images/  - Folder for image placeholders (currently text files with image titles)
 
 ## How to Run
 
-1. Open `index.html` in a web browser
+1. Open  index.html  in a web browser
 2. The website is fully static and requires no server
 
 ## Customization
 
-- Replace the `.txt` files in the `images/` folder with actual `.jpg` images of the same names
-- Update contact information in `index.html`
-- Modify colors and styles in `css/style.css`
-- Add more functionality in `js/script.js`
+- Replace the  .txt  files in the  images/  folder with actual  .jpg  images of the same names
+- Update contact information in  index.html 
+- Modify colors and styles in  css/style.css 
+- Add more functionality in  js/script.js 
 
 ## Technologies Used
 

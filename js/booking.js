@@ -1,81 +1,74 @@
-// ===== BOOKING STATE =====
-let selectedServices = JSON.parse(sessionStorage.getItem("selectedServices")) || [];
+// Service selection is stored for the next step in sessionStorage.
+let selectedServices = [];
+try {
+  const stored = JSON.parse(sessionStorage.getItem('selectedServices') || '[]');
+  selectedServices = Array.isArray(stored) ? stored.filter(service => service && service.name).map(service => ({
+    name: String(service.name),
+    price: Number(service.price ?? service.unitPrice ?? 0)
+  })) : [];
+} catch {
+  selectedServices = [];
+}
 
-// ===== SAVE STATE =====
 function saveState() {
-  sessionStorage.setItem("selectedServices", JSON.stringify(selectedServices));
-  sessionStorage.setItem("totalPrice", getTotalPrice());
+  sessionStorage.setItem('selectedServices', JSON.stringify(selectedServices));
+  sessionStorage.setItem('totalPrice', String(getTotalPrice()));
 }
 
-// ===== TOTAL PRICE =====
 function getTotalPrice() {
-  return selectedServices.reduce((sum, s) => sum + s.price, 0);
+  return selectedServices.reduce((sum, service) => sum + (Number(service.price) || 0), 0);
 }
 
-// ===== SERVICE SELECTION =====
-document.querySelectorAll(".service-item.selectable").forEach(item => {
-  const checkbox = item.querySelector(".service-checkbox");
-  const name = checkbox.dataset.name;
-  const price = parseFloat(checkbox.dataset.price);
-
-  // Restore state
-  if (selectedServices.some(s => s.name === name)) {
-    checkbox.checked = true;
-    item.classList.add("selected");
-  }
-
-  item.addEventListener("click", e => {
-    if (e.target.tagName !== "INPUT") {
-      checkbox.checked = !checkbox.checked;
-    }
-    updateSelection();
-  });
-
-  checkbox.addEventListener("change", updateSelection);
-
-  function updateSelection() {
-    if (checkbox.checked) {
-      if (!selectedServices.some(s => s.name === name)) {
-        selectedServices.push({ name, price });
-      }
-      item.classList.add("selected");
-    } else {
-      selectedServices = selectedServices.filter(s => s.name !== name);
-      item.classList.remove("selected");
-    }
-
-    updateSummary();
-    saveState();
-  }
-});
-
-// ===== SUMMARY =====
 function updateSummary() {
-  const summary = document.getElementById("booking-summary");
-  const total = document.getElementById("total-price");
-
+  const summary = document.getElementById('booking-summary');
+  const total = document.getElementById('total-price');
   if (!summary || !total) return;
 
-  summary.innerHTML = "";
-
+  summary.replaceChildren();
   selectedServices.forEach(service => {
-    const li = document.createElement("li");
-    li.textContent = `${service.name} - $${service.price}`;
+    const li = document.createElement('li');
+    li.textContent = `${service.name} - $${Number(service.price).toFixed(2)}`;
     summary.appendChild(li);
   });
-
-  total.textContent = `$${getTotalPrice()}`;
+  total.textContent = `$${getTotalPrice().toFixed(2)}`;
 }
+
+document.querySelectorAll('.service-item.selectable').forEach(item => {
+  const checkbox = item.querySelector('.service-checkbox');
+  if (!checkbox) return;
+  const name = checkbox.dataset.name;
+  const price = Number(checkbox.dataset.price || 0);
+
+  const syncSelection = () => {
+    if (checkbox.checked) {
+      if (!selectedServices.some(service => service.name === name)) selectedServices.push({ name, price });
+      item.classList.add('selected');
+    } else {
+      selectedServices = selectedServices.filter(service => service.name !== name);
+      item.classList.remove('selected');
+    }
+    updateSummary();
+    saveState();
+  };
+
+  checkbox.checked = selectedServices.some(service => service.name === name);
+  item.classList.toggle('selected', checkbox.checked);
+
+  item.addEventListener('click', event => {
+    if (event.target === checkbox || event.target.closest('a, button, label')) return;
+    checkbox.checked = !checkbox.checked;
+    syncSelection();
+  });
+  checkbox.addEventListener('change', syncSelection);
+});
 
 updateSummary();
 
-// ===== PROCEED BUTTON =====
-document.getElementById("proceedBtn")?.addEventListener("click", () => {
-  if (selectedServices.length === 0) {
-    alert("Please select at least one service to proceed.");
+document.getElementById('proceedBtn')?.addEventListener('click', () => {
+  if (!selectedServices.length) {
+    window.alert('Please select at least one service to proceed.');
     return;
   }
-
   saveState();
-  window.location.href = "booking-confirmation.html";
+  window.location.href = 'booking-confirmation.html';
 });

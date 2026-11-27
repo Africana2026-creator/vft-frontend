@@ -264,8 +264,9 @@ nav ul li a:focus-visible {
 /* Sections */
 section {
     padding: 92px 0;
-    opacity: 0;
-    transform: translateY(50px);
+    /* Keep page content visible even if JavaScript or IntersectionObserver fails. */
+    opacity: 1;
+    transform: none;
     transition: opacity var(--transition-slow), transform var(--transition-slow);
 }
 
@@ -1186,3 +1187,56 @@ footer {
         grid-template-columns: 1fr;
     }
 }
+
+
+/* Brand refresh: clean white navigation and Victoria Falls forest-green/gold UI */
+:root {
+  --brand-green: #064b3d;
+  --brand-green-dark: #03392f;
+  --brand-gold: #f3bd43;
+  --brand-paper: #f6f8f6;
+}
+body { color: #17382f; }
+header, .site-header {
+  background: rgba(255,255,255,.97) !important;
+  color: var(--brand-green-dark) !important;
+  border-bottom: 1px solid #d8e4df !important;
+  box-shadow: 0 4px 18px rgba(3,57,47,.08);
+}
+header nav { color: var(--brand-green-dark); }
+header nav a, .site-header a, nav ul a { color: var(--brand-green-dark) !important; }
+header nav a:hover, .site-header a:hover, nav ul a:hover { color: #b57b11 !important; }
+.logo img, .brand-logo { background: #fff; }
+button, .btn, .cta-button, .book-btn, .primary-btn, .submit-btn {
+  background: var(--brand-green) !important;
+  border-color: var(--brand-green) !important;
+  color: #fff !important;
+}
+button:hover, .btn:hover, .cta-button:hover, .book-btn:hover, .primary-btn:hover, .submit-btn:hover {
+  background: #08745b !important;
+}
+body.service-page, body.booking-page, body.enquiry-page {
+  background-color: var(--brand-paper);
+}
+.service-card, .room-card, .accommodation-card, .booking-card, .form-card,
+.enquiry-card, .summary-card, .transfer-card {
+  border-radius: 14px;
+}
+input, select, textarea {
+  border-radius: 8px;
+  border-color: #d5e1db;
+}
+input:focus, select:focus, textarea:focus {
+  outline: 2px solid rgba(8,116,91,.2);
+  border-color: #08745b;
+}
+@media (max-width: 760px) {
+  header nav { flex-wrap: wrap; gap: 12px; }
+  header nav ul { flex-wrap: wrap; justify-content: center; gap: 10px; }
+  header nav ul a { margin-left: 0; }
+}
+
+
+/* Consistent color-coded booking/enquiry status badges */
+.status-badge,.status-label{display:inline-block;padding:5px 11px;border-radius:999px;font-weight:700;font-size:.82rem;line-height:1.35;text-transform:capitalize}
+.status-pending,.status-new{color:#854d0e;background:#fef3c7}.status-confirmed{color:#1d4ed8;background:#dbeafe}.status-completed{color:#166534;background:#dcfce7}.status-cancelled{color:#991b1b;background:#fee2e2}.status-contacted{color:#5b21b6;background:#ede9fe}
